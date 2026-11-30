@@ -22,9 +22,9 @@ what usually happens: the data moves.
 
 ## If the tools are missing
 
-If no `qlerify-live` tools are available, the MCP server is not connected. Tell the user: in Qlerify Live, open
-Organization admin, then the MCP tab, create a key with the access level Read for the workflows to ask about, and
-run the command it shows.
+If no `qlerify-live` tools are available, Qlerify Live is not connected. Tell the user to connect it with the
+access level Read and the workflows to ask about: by signing in, where their assistant offers that, or with a key
+from Organization admin, MCP tab, in Qlerify Live.
 
 ## Which tool answers what
 
@@ -90,8 +90,12 @@ you what to do.
 
 ## When a tool refuses
 
-- **"this key does not reach workflow"**: the key was not given that workflow. Tell the user you have no access to
-  it. Do not answer from another workflow and do not guess.
+What a connection may do, and which workflows it reaches, was chosen when it was made and cannot be changed after.
+To reach another workflow or to change something, the user connects again, or makes a new key, with that included.
+Say that, and never suggest changing the connection they have.
+
+- **"this key does not reach workflow"**: the connection was not given that workflow. Tell the user you have no
+  access to it. Do not answer from another workflow and do not guess.
 - **"no case type"**: the name is not one of the workflow's case types, which the message lists. It is not the
   name of a workflow either.
 - **"not counted by"**: the open work is kept for the workflow's own kind of case. Ask again without `caseType`
@@ -99,5 +103,5 @@ you what to do.
 - **"being counted for the first time"**: the open work is not ready yet. Say so, try again in a few minutes, and
   use `list_cases` meanwhile for what it can answer.
 - **A limit of calls**: wait as long as the message says and continue.
-- **A tool you do not have**: a key that only reads cannot change anything. Say what the user would have to do
-  themselves in Qlerify Live.
+- **A tool you do not have**: a connection that only reads cannot change anything. Say what the user would have to
+  do themselves in Qlerify Live.
