@@ -34,9 +34,10 @@ After installation, skills are available as `/qlerify:workflow-creation`, `/qler
 
 #### Qlerify Live
 
-The `connector-building` skill also needs the Qlerify Live MCP server. In Qlerify Live, open **Organization admin**,
-then the **MCP** tab, create a token and run the command it shows. It looks like this, with your Live address and
-token:
+The Live skills also need the Qlerify Live MCP server. In Qlerify Live, open **Organization admin**, then the
+**MCP** tab, create a key and run the command it shows. Choose the access level **Build** for
+`connector-building` and `live-view`; **Read** is enough for `live-questions`. It looks like this, with your Live
+address and key:
 
 ```bash
 claude mcp add --transport http qlerify-live https://YOUR_LIVE_DOMAIN/mcp --header "x-api-key: YOUR_LIVE_TOKEN"

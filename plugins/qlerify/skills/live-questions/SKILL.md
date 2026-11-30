@@ -75,8 +75,9 @@ or one that does not exist: say so, and do not answer from another workflow.
   hid, and each case has `done`. Page through all of them before you count the finished ones.
 - **What was left out.** `leftOut` counts what an answer does not show. When it is not zero, say the answer is
   partial.
-- **How old.** `dataAsOf` says when each table was last fetched and `asOf` when the open work was counted. Mention
-  it when the user decides something on the answer, or when it is older than they would expect.
+- **How old.** `dataAsOf` says when each table was last fetched. `asOf` is only the minute the open work stands
+  for: it is behind when `changesNotCounted` is above 0 or `stale` is true. Mention the age when the user decides
+  something on the answer, or when it is older than they would expect.
 - **Names for people, keys for tools.** Use a step's `name` and a case's `label` when you write to the user, and
   the `step` key and the case id when you call a tool.
 
