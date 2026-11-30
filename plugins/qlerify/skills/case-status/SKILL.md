@@ -1,5 +1,5 @@
 ---
-name: live-questions
+name: case-status
 description: >-
   Answer questions about work that Qlerify Live tracks: where one case stands and what it is waiting for, what is
   waiting across cases and for which role, which work is late or blocked, how long cases take, and how the process

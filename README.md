@@ -8,7 +8,7 @@ Gemini CLI, and Cursor.
 1. **Qlerify account** with a workflow created
 2. **Qlerify MCP server** configured with your API token (see setup per tool below)
 3. For the `connector-building` and `live-view` skills: a **Qlerify Live** organization you administer, and its MCP
-   server configured with a Live token (see below). For `live-questions`, a Live key with the access level Read
+   server configured with a Live token (see below). For `case-status`, a Live key with the access level Read
    is enough
 
 ## Installation
@@ -30,13 +30,13 @@ Install the plugin:
 
 After installation, skills are available as `/qlerify:workflow-creation`, `/qlerify:code-generation`,
 `/qlerify:sync`, `/qlerify:download`, `/qlerify:connector-building`, `/qlerify:live-view` and
-`/qlerify:live-questions`.
+`/qlerify:case-status`.
 
 #### Qlerify Live
 
 The Live skills also need the Qlerify Live MCP server. In Qlerify Live, open **Organization admin**, then the
 **MCP** tab, create a key and run the command it shows. Choose the access level **Build** for
-`connector-building` and `live-view`; **Read** is enough for `live-questions`. It looks like this, with your Live
+`connector-building` and `live-view`; **Read** is enough for `case-status`. It looks like this, with your Live
 address and key:
 
 ```bash
@@ -57,11 +57,11 @@ gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plug
 gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plugins/qlerify/skills/download
 gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plugins/qlerify/skills/connector-building
 gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plugins/qlerify/skills/live-view
-gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plugins/qlerify/skills/live-questions
+gemini skills install https://github.com/qlerify/qlerify-plugins.git --path plugins/qlerify/skills/case-status
 ```
 
 Configure the Qlerify MCP server (and the Qlerify Live one, for `connector-building`, `live-view` and
-`live-questions`) in
+`case-status`) in
 `~/.gemini/settings.json` per [Gemini CLI docs](https://geminicli.com/docs/cli/mcp/).
 
 ### Cursor
@@ -216,7 +216,7 @@ time and a link to the Reports page. It uses `workflow-creation` and `connector-
 5. Builds, fills and schedules every connector, asking for all credentials at once
 6. Answers with the figure, its basis and a link, keeping a run log so a long run can resume
 
-#### `live-questions`
+#### `case-status`
 
 Answers questions about the work Qlerify Live tracks, from Live's own tools: where one case stands and what it
 waits for, what is waiting across cases and for which role, what is late or blocked, and how long cases take. It
@@ -254,7 +254,7 @@ which new setups should install instead.
 /qlerify:download
 /qlerify:connector-building
 /qlerify:live-view
-/qlerify:live-questions
+/qlerify:case-status
 
 # Or just ask naturally - skills trigger automatically
 > create a workflow for an e-commerce order process
