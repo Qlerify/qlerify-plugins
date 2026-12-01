@@ -72,7 +72,8 @@ or one that does not exist: say so, and do not answer from another workflow.
   `nextOffset` when you need the rows themselves, and start again from 0 when `asOf` changes between pages. One
   open decision is a row per answer.
 - **Counts of cases** come from `list_cases`: `count` is the cases it lists, which leaves out the ones someone
-  hid, and each case has `done`. Page through all of them before you count the finished ones.
+  hid, and each case has `done`. To count the finished ones, page through all of them with `summary: true`, which
+  keeps a few figures per case.
 - **What was left out.** `leftOut` counts what an answer does not show. When it is not zero, say the answer is
   partial.
 - **How old.** `dataAsOf` says when each table was last fetched. `asOf` is only the minute the open work stands
