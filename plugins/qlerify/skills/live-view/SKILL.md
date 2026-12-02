@@ -29,7 +29,8 @@ This skill runs the whole path and hands the detailed work to two others: `workf
   from the `qlerify-live` server). Both servers have a `create_workflow`: the modeler's makes an empty model, Live's
   loads a finished model into Live. If a server you need is missing, stop and give the user the setup: the
   modeler's is `claude mcp add --transport http qlerify https://mcp.qlerify.com --header "x-api-key: <key>"` with
-  the key from the modeler's account settings; Live's is the command on Live's Organization admin → MCP tab.
+  the key from the modeler's account settings; Live's is the command on Live's Organization admin → MCP tab,
+  for a key with the access level Build. A connection that only reads can answer step 7 and build nothing.
 - **Keep a run log.** Write `live-view.md` in the working folder and update it after every step: the modeler
   workflow's link, the Live workflow's id and url, each table with its connector and whether it is filled, the
   questions still open. When a run is picked up again, read it first and carry on from where it stopped.
