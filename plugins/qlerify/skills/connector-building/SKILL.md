@@ -25,8 +25,10 @@ the full path and uses this one for the connectors.
 ## If the tools are missing
 
 If no `qlerify-live` tools are available, the MCP server is not connected. Tell the user: in Qlerify Live, open
-Organization admin, then the MCP tab, create a token, and run the command it shows. Building connectors needs
-organization admin rights, so a refusal that names a permission means the token's owner lacks them.
+Organization admin, then the MCP tab, create a key with the access level Build, and run the command it shows.
+Building connectors needs organization admin rights, so a refusal that names a permission means the key's owner
+lacks them. When the tools are there but `create_connector` is not among them, the connection only reads: the
+user connects again, or makes a new key, with the access level Build.
 
 ## The whole workflow, start to finish
 

@@ -30,7 +30,8 @@ plugins/qlerify/
     │   ├── SKILL.md             # Build, test and fix Qlerify Live connectors for a whole workflow
     │   └── references/
     │       └── connector-rules.md  # The connector rules, adapted from qlerify-live's docs/CONNECTORS.md
-    └── live-view/SKILL.md       # From a request to a live view: model, load into Live, connectors, figures, link
+    ├── live-view/SKILL.md       # From a request to a live view: model, load into Live, connectors, figures, link
+    └── case-status/SKILL.md     # Answer where a case stands and what is waiting, with a key that only reads
 
 plugins/mcp-companion/           # Frozen: the modeler skills as they were before they moved into plugins/qlerify/
 ```
@@ -70,8 +71,10 @@ The skills operate on DDD concepts from Qlerify workflows: **Entities** (persist
 The modeler skills require a configured Qlerify MCP server (`https://mcp.qlerify.com`) with API key authentication.
 The MCP server provides 29+ tools for CRUD operations on workflow elements.
 
-`connector-building` and `live-view` require the Qlerify Live MCP server (`https://<live-domain>/mcp`), configured
-under the name `qlerify-live` with a token from Live's Organization admin → MCP tab. Its tools come from
-qlerify-live's `src/mcp/`. `live-view` also needs the modeler server to build a new view.
+`connector-building`, `live-view` and `case-status` require the Qlerify Live MCP server
+(`https://<live-domain>/mcp`), configured under the name `qlerify-live` with a token from Live's Organization admin →
+MCP tab. Its tools come from qlerify-live's `src/mcp/`. `live-view` also needs the modeler server to build a new
+view. `case-status` is checked from qlerify-live with `npm run eval:asking:fixture`, which asks a real agent a
+set of questions with known answers: run it after changing that skill.
 `workflow-creation/references/live-readiness.md` holds what Live needs from a model; keep it in step with
 qlerify-live's model checks (`modelProblems` in `src/twin/apply-plan.ts`).
