@@ -55,7 +55,9 @@ in `externalBoundedContexts.Unassigned.schemas.entities.<Name>`). So an entity i
 top-level `schemas.entities` — before concluding one is missing or empty, look in both the top-level
 `schemas` and every `externalBoundedContexts.*.schemas` block. You can still pass the
 `#/schemas/entities/<Name>` path to other tools; refs resolve by name regardless of which context the
-element sits in.
+element sits in. The exception is a name used in more than one bounded context: then name the
+context, `#/externalBoundedContexts/<Context>/schemas/...`, because `#/schemas/...` is read as the first
+bounded context.
 
 The returned specification includes a `$schema` URL pointing to a JSON Schema that describes the
 full structure. Fetch this URL to understand field types, allowed values, and relationships.
@@ -68,7 +70,7 @@ relative order, what sits in which column, whether two nodes share a cell — in
 layout from `follows` alone.
 
 - `workflowId`, `projectId` — Identifies the workflow
-- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context.
+- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context. Other tools still read `#/schemas/...` as the first bounded context, so for a name used in several contexts, name the context in the ref.
 
 ---
 
@@ -266,7 +268,7 @@ Define one or more domain entities or value objects in a single atomic workflow 
 - `entities` — Array of entity / VO definitions, each with:
   - `name` — Entity or VO name (e.g., "Order", "Customer")
   - `description` — One or two concise sentences describing the entity / VO's role in the domain. For aggregate roots, explain what the aggregate represents and its lifecycle responsibility; for value objects, note that it is replaced as a whole.
-  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to
+  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to. A name only has to be unique within its bounded context.
   - `aggregateRootFor` — Optional. Array of `$ref` paths to events this entity is the aggregate root for (e.g., `["#/domainEvents/OrderPlaced"]`). Only entities with an `id` field can be aggregate roots.
   - `fields` — Optional. Array of field definitions. Use this when you want to create the entity / VO with its fields in the same call; for minimal initial creation, you can omit `fields` here and add or enrich field metadata later via `update_entities`. If you intend to create an entity, include a field named exactly `id` in the initial `create_entities` call. Otherwise the item will be classified as a value object.
     - `name` — Field name in camelCase (entities must always have one attribute named exactly `id` at creation time; value objects must never have a field named `id`)
@@ -279,9 +281,9 @@ Define one or more domain entities or value objects in a single atomic workflow 
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
 
 The whole batch is atomic: if any entity fails validation, none are created. An entity whose name
-already exists is **not** a failure — it is skipped and named in the result, and the rest of the
-batch is created. Its existing fields are left untouched, so use `update_entities` if you meant to
-change them.
+already exists in the given `boundedContext`, or anywhere when none is given, is **not** a failure — it is
+skipped and named in the result, and the rest of the batch is created. Its existing fields are left
+untouched, so use `update_entities` if you meant to change them.
 
 ### update_entities
 
@@ -417,7 +419,7 @@ Read models represent data queries and views — what the API returns to callers
 
 Define one or more read models/queries in a single atomic workflow write. Pass an array of read models, each bound to a domain event; for a single read model, pass an array with one element. An event can carry several different read models (e.g. "Get Order Details" + "List Orders" both on `OrderPlaced`); only attaching the same read model name to the same event twice is rejected.
 
-**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
+**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. When several bounded contexts already have one with that name, each entry gets the one in its entity's bounded context, or else the one in its event's. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
 
 - `workflowId` — Identifies the workflow
 - `readModels` — Array of read model definitions, each with:
