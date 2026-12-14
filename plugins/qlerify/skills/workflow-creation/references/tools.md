@@ -268,7 +268,7 @@ Define one or more domain entities or value objects in a single atomic workflow 
 - `entities` — Array of entity / VO definitions, each with:
   - `name` — Entity or VO name (e.g., "Order", "Customer")
   - `description` — One or two concise sentences describing the entity / VO's role in the domain. For aggregate roots, explain what the aggregate represents and its lifecycle responsibility; for value objects, note that it is replaced as a whole.
-  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to. A name only has to be unique within its bounded context.
+  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to. A name only has to be unique within its bounded context, but a model meant for Qlerify Live still needs names unique across bounded contexts (see `live-readiness.md`).
   - `aggregateRootFor` — Optional. Array of `$ref` paths to events this entity is the aggregate root for (e.g., `["#/domainEvents/OrderPlaced"]`). Only entities with an `id` field can be aggregate roots.
   - `fields` — Optional. Array of field definitions. Use this when you want to create the entity / VO with its fields in the same call; for minimal initial creation, you can omit `fields` here and add or enrich field metadata later via `update_entities`. If you intend to create an entity, include a field named exactly `id` in the initial `create_entities` call. Otherwise the item will be classified as a value object.
     - `name` — Field name in camelCase (entities must always have one attribute named exactly `id` at creation time; value objects must never have a field named `id`)
@@ -367,7 +367,7 @@ existing domain event schemas under `schemas/domainEvents/`.
 
 Define one or more domain event schemas in a single atomic workflow write. Pass an array of schemas, each bound to a domain event; for a single schema, pass an array with one element. Schemas represent the data payload published when the event fires. Each event can have only one domain event schema, so each schema in the batch must target a different event.
 
-**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it, as with read models.
+**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it. When several bounded contexts have one with that name, the one in the entity's bounded context is used, or else the one in the event's. An entry whose `entity` is in another bounded context than that schema's entity gets a new schema instead.
 
 - `workflowId` — Identifies the workflow
 - `domainEventSchemas` — Array of schema definitions, each with:
