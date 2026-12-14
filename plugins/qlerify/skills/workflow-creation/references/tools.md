@@ -56,8 +56,8 @@ top-level `schemas.entities` — before concluding one is missing or empty, look
 `schemas` and every `externalBoundedContexts.*.schemas` block. You can still pass the
 `#/schemas/entities/<Name>` path to other tools; refs resolve by name regardless of which context the
 element sits in. The exception is a name used in more than one bounded context: then name the
-context, `#/externalBoundedContexts/<Context>/schemas/...`, because `#/schemas/...` is read as the first
-bounded context.
+context, `#/externalBoundedContexts/<Context>/schemas/...` or `#/externalBoundedContexts/<Context>/domainEvents/...`,
+because `#/schemas/...` and `#/domainEvents/...` are read as the first bounded context.
 
 The returned specification includes a `$schema` URL pointing to a JSON Schema that describes the
 full structure. Fetch this URL to understand field types, allowed values, and relationships.
@@ -70,7 +70,7 @@ relative order, what sits in which column, whether two nodes share a cell — in
 layout from `follows` alone.
 
 - `workflowId`, `projectId` — Identifies the workflow
-- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context. Other tools still read `#/schemas/...` as the first bounded context, so for a name used in several contexts, name the context in the ref.
+- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context. Other tools still read `#/schemas/...` and `#/domainEvents/...` as the first bounded context, so for a name used in several contexts, name the context in the ref.
 
 ---
 
