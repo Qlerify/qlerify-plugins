@@ -282,7 +282,7 @@ Define one or more domain entities or value objects in a single atomic workflow 
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
 
 The whole batch is atomic: if any entity fails validation, none are created. An entity whose name
-already exists in the given `boundedContext`, or anywhere when none is given, is **not** a failure — it is
+already exists in the given `boundedContext`, or without one when none is given, is **not** a failure — it is
 skipped and named in the result, and the rest of the batch is created. Its existing fields are left
 untouched, so use `update_entities` if you meant to change them.
 
