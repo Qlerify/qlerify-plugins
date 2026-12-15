@@ -333,7 +333,7 @@ Define one or more commands in a single atomic workflow write. Pass an array of 
     - `hideInForm` — Set true for auto-generated fields like IDs and timestamps
     - `relatedEntity` — `$ref` path to a related entity. Use this for attributes implicitly typed as an object. Do NOT use this for primitive types. Do NOT use this for strings holding id references to entities or value objects in other bounded contexts.
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
-    - `fields` — Nested field names from the related entity (only for fields with relatedEntity)
+    - `fields` — Nested fields from the related entity (only for fields with relatedEntity), with the same properties as a field, up to three levels deep; the third level takes only `name`, `isRequired` and `hideInForm`
 
 **Field design rules for commands:**
 
