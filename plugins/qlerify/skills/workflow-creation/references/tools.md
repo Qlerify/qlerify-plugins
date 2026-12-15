@@ -60,6 +60,10 @@ element sits in. The exception is a name used in more than one bounded context: 
 context, `#/externalBoundedContexts/<Context>/schemas/...` or `#/externalBoundedContexts/<Context>/domainEvents/...`,
 because `#/schemas/...` and `#/domainEvents/...` are read as the first bounded context.
 
+An entry with no `fields` key, such as `"CustomerLookup": {}`, is a placeholder: an event names that entity, command,
+read model or domain event schema, but it has not been created yet. Tools refuse refs to it; create it on that event
+with the matching create tool and the same name. A real schema without fields shows `"fields": []`.
+
 The returned specification includes a `$schema` URL pointing to a JSON Schema that describes the
 full structure. Fetch this URL to understand field types, allowed values, and relationships.
 
@@ -282,9 +286,11 @@ Define one or more domain entities or value objects in a single atomic workflow 
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
 
 The whole batch is atomic: if any entity fails validation, none are created. An entity whose name
-already exists in the given `boundedContext`, or without one when none is given, is **not** a failure — it is
-skipped and named in the result, and the rest of the batch is created. Its existing fields are left
-untouched, so use `update_entities` if you meant to change them.
+already exists in the given `boundedContext`, or anywhere (with or without one) when none is given, is
+**not** a failure: it is skipped and named in the result, with the refs of the existing entities, and the
+rest of the batch is created. Its existing fields are left untouched, so use `update_entities` if you meant
+to change them. Its `aggregateRootFor` is not applied either: the result names those events, and
+`update_domain_event` with `aggregateRoot` links the existing entity to them.
 
 ### update_entities
 
@@ -315,7 +321,7 @@ Commands represent state-changing operations — actions that modify data. They 
 
 ### create_commands
 
-Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing, and the event then shows the name you pass; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` behaves the same way for an unlinked Read Model card.
+Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing, and the event then shows the name you pass; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` does the same for an unlinked Read Model card showing the name you pass; one showing another name is left as it is, and the read model gets a card of its own.
 
 - `workflowId` — Identifies the workflow
 - `commands` — Array of command definitions, each with:
