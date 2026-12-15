@@ -49,9 +49,10 @@ there are no separate list tools for lanes, groups, events, entities, commands, 
 
 Schemas are **split by bounded context**: the top-level `schemas` object holds only the *primary*
 context's schemas. Schemas in other contexts live under `externalBoundedContexts.<Name>.schemas`.
-Entities or value objects with **no** bounded context are grouped under
-`externalBoundedContexts.Unassigned.schemas` (e.g. an entity created without a `boundedContext` lands
-in `externalBoundedContexts.Unassigned.schemas.entities.<Name>`). So an entity is **not** always under
+Entities or value objects with **no** bounded context, and read models or domain event schemas without
+an entity, are grouped under `externalBoundedContexts.Unassigned.schemas` (e.g. an entity created
+without a `boundedContext` lands in `externalBoundedContexts.Unassigned.schemas.entities.<Name>`).
+So an entity is **not** always under
 top-level `schemas.entities` — before concluding one is missing or empty, look in both the top-level
 `schemas` and every `externalBoundedContexts.*.schemas` block. You can still pass the
 `#/schemas/entities/<Name>` path to other tools; refs resolve by name regardless of which context the
@@ -314,7 +315,7 @@ Commands represent state-changing operations — actions that modify data. They 
 
 ### create_commands
 
-Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` behaves the same way for an unlinked Read Model card.
+Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing, and the event then shows the name you pass; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` behaves the same way for an unlinked Read Model card.
 
 - `workflowId` — Identifies the workflow
 - `commands` — Array of command definitions, each with:
