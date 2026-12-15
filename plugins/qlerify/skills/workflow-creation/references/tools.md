@@ -368,7 +368,7 @@ existing domain event schemas under `schemas/domainEvents/`.
 
 Define one or more domain event schemas in a single atomic workflow write. Pass an array of schemas, each bound to a domain event; for a single schema, pass an array with one element. Schemas represent the data payload published when the event fires. Each event can have only one domain event schema, so each schema in the batch must target a different event.
 
-**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it. When several bounded contexts have one with that name, the one in the entity's bounded context is used, or else the one in the event's. An entry whose `entity` is in another bounded context than that schema's entity gets a new schema instead.
+**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it. When several bounded contexts have one with that name, the one in the entity's bounded context is used, or else the one in the event's. An entry whose `entity` differs from that schema's entity gets a new schema in another bounded context, and is refused in the same one. A schema without an entity takes the entry's.
 
 - `workflowId` — Identifies the workflow
 - `domainEventSchemas` — Array of schema definitions, each with:
@@ -420,7 +420,7 @@ Read models represent data queries and views — what the API returns to callers
 
 Define one or more read models/queries in a single atomic workflow write. Pass an array of read models, each bound to a domain event; for a single read model, pass an array with one element. An event can carry several different read models (e.g. "Get Order Details" + "List Orders" both on `OrderPlaced`); only attaching the same read model name to the same event twice is rejected.
 
-**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. When several bounded contexts already have one with that name, each entry gets the one in its entity's bounded context, or else the one in its event's. An entry whose `entity` is in another bounded context than that read model's entity gets a new read model instead. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
+**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. When several bounded contexts already have one with that name, each entry gets the one in its entity's bounded context, or else the one in its event's. An entry whose `entity` differs from that read model's entity gets a new read model in another bounded context, and is refused in the same one. A read model without an entity takes the entry's. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
 
 - `workflowId` — Identifies the workflow
 - `readModels` — Array of read model definitions, each with:
