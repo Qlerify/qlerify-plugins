@@ -49,13 +49,20 @@ there are no separate list tools for lanes, groups, events, entities, commands, 
 
 Schemas are **split by bounded context**: the top-level `schemas` object holds only the *primary*
 context's schemas. Schemas in other contexts live under `externalBoundedContexts.<Name>.schemas`.
-Entities or value objects with **no** bounded context are grouped under
-`externalBoundedContexts.Unassigned.schemas` (e.g. an entity created without a `boundedContext` lands
-in `externalBoundedContexts.Unassigned.schemas.entities.<Name>`). So an entity is **not** always under
+Entities or value objects with **no** bounded context, and read models or domain event schemas without
+an entity, are grouped under `externalBoundedContexts.Unassigned.schemas` (e.g. an entity created
+without a `boundedContext` lands in `externalBoundedContexts.Unassigned.schemas.entities.<Name>`).
+So an entity is **not** always under
 top-level `schemas.entities` — before concluding one is missing or empty, look in both the top-level
 `schemas` and every `externalBoundedContexts.*.schemas` block. You can still pass the
 `#/schemas/entities/<Name>` path to other tools; refs resolve by name regardless of which context the
-element sits in.
+element sits in. The exception is a name used in more than one bounded context: then name the
+context, `#/externalBoundedContexts/<Context>/schemas/...` or `#/externalBoundedContexts/<Context>/domainEvents/...`,
+because `#/schemas/...` and `#/domainEvents/...` are read as the first bounded context.
+
+An entry with no `fields` key, such as `"CustomerLookup": {}`, is a placeholder: an event names that entity, command,
+read model or domain event schema, but it has not been created yet. Tools refuse refs to it; create it on that event
+with the matching create tool and the same name. A real schema without fields shows `"fields": []`.
 
 The returned specification includes a `$schema` URL pointing to a JSON Schema that describes the
 full structure. Fetch this URL to understand field types, allowed values, and relationships.
@@ -68,7 +75,7 @@ relative order, what sits in which column, whether two nodes share a cell — in
 layout from `follows` alone.
 
 - `workflowId`, `projectId` — Identifies the workflow
-- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context.
+- `boundedContext` — Optional. Bounded context name to export. If omitted, uses the first bounded context. Other tools still read `#/schemas/...` and `#/domainEvents/...` as the first bounded context, so for a name used in several contexts, name the context in the ref.
 
 ---
 
@@ -266,7 +273,7 @@ Define one or more domain entities or value objects in a single atomic workflow 
 - `entities` — Array of entity / VO definitions, each with:
   - `name` — Entity or VO name (e.g., "Order", "Customer")
   - `description` — One or two concise sentences describing the entity / VO's role in the domain. For aggregate roots, explain what the aggregate represents and its lifecycle responsibility; for value objects, note that it is replaced as a whole.
-  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to
+  - `boundedContext` — Optional. Name of the bounded context to assign this entity / VO to. A name only has to be unique within its bounded context, but a model meant for Qlerify Live still needs names unique across bounded contexts (see `live-readiness.md`).
   - `aggregateRootFor` — Optional. Array of `$ref` paths to events this entity is the aggregate root for (e.g., `["#/domainEvents/OrderPlaced"]`). Only entities with an `id` field can be aggregate roots.
   - `fields` — Optional. Array of field definitions. Use this when you want to create the entity / VO with its fields in the same call; for minimal initial creation, you can omit `fields` here and add or enrich field metadata later via `update_entities`. If you intend to create an entity, include a field named exactly `id` in the initial `create_entities` call. Otherwise the item will be classified as a value object.
     - `name` — Field name in camelCase (entities must always have one attribute named exactly `id` at creation time; value objects must never have a field named `id`)
@@ -279,9 +286,11 @@ Define one or more domain entities or value objects in a single atomic workflow 
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
 
 The whole batch is atomic: if any entity fails validation, none are created. An entity whose name
-already exists is **not** a failure — it is skipped and named in the result, and the rest of the
-batch is created. Its existing fields are left untouched, so use `update_entities` if you meant to
-change them.
+already exists in the given `boundedContext`, or anywhere (with or without one) when none is given, is
+**not** a failure: it is skipped and named in the result, with the refs of the existing entities, and the
+rest of the batch is created. Its existing fields are left untouched, so use `update_entities` if you meant
+to change them. Its `aggregateRootFor` is not applied either: the result names those events, and
+`update_domain_event` with `aggregateRoot` links the existing entity to them.
 
 ### update_entities
 
@@ -312,7 +321,7 @@ Commands represent state-changing operations — actions that modify data. They 
 
 ### create_commands
 
-Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` behaves the same way for an unlinked Read Model card.
+Define one or more commands in a single atomic workflow write. Pass an array of commands, each bound to a domain event; for a single command, pass an array with one element. Commands with their attributes represent the information an actor submits to perform a state-changing action on an aggregate. Each event can have only one command, so each command in the batch must target a different event. If the event already carries a Command card with no schema linked — the state `validate_domain_model` reports as `NO_SCHEMA` — this links that card rather than refusing, and the event then shows the name you pass; it only errors when the existing card already has a schema, in which case use `update_commands`. `create_read_models` does the same for an unlinked Read Model card showing the name you pass; one showing another name is left as it is, and the read model gets a card of its own.
 
 - `workflowId` — Identifies the workflow
 - `commands` — Array of command definitions, each with:
@@ -324,7 +333,7 @@ Define one or more commands in a single atomic workflow write. Pass an array of 
     - `hideInForm` — Set true for auto-generated fields like IDs and timestamps
     - `relatedEntity` — `$ref` path to a related entity. Use this for attributes implicitly typed as an object. Do NOT use this for primitive types. Do NOT use this for strings holding id references to entities or value objects in other bounded contexts.
     - `cardinality` — `"one-to-one"` or `"one-to-many"` for fields with `relatedEntity`
-    - `fields` — Nested field names from the related entity (only for fields with relatedEntity)
+    - `fields` — Nested fields from the related entity (only for fields with relatedEntity), with the same properties as a field, up to three levels deep; the third level takes only `name`, `isRequired` and `hideInForm`
 
 **Field design rules for commands:**
 
@@ -341,7 +350,8 @@ Modify one or more commands in a single atomic workflow write — rename or chan
 - `commands` — Array of command updates, each with:
   - `command` — `$ref` path to the command (e.g., `#/schemas/commands/PlaceOrder`). Required.
   - `name` — New name (optional)
-  - `addFields`, `updateFields`, `removeFields` — Field modifications
+  - `addFields`, `updateFields`, `removeFields` — Field modifications. Setting `updates.fields` in `updateFields`
+    replaces the parent's nested fields; include every part you want to keep, also when you only hide one.
 
 The whole batch is atomic: if any update fails validation, none are applied.
 
@@ -365,7 +375,7 @@ existing domain event schemas under `schemas/domainEvents/`.
 
 Define one or more domain event schemas in a single atomic workflow write. Pass an array of schemas, each bound to a domain event; for a single schema, pass an array with one element. Schemas represent the data payload published when the event fires. Each event can have only one domain event schema, so each schema in the batch must target a different event.
 
-**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it, as with read models.
+**Reuse:** if an entry's `name` matches an existing domain event schema, or another entry in the batch, that schema is linked to the event and any new fields are merged into it. When several bounded contexts have one with that name, the one in the entity's bounded context is used, or else the one in the event's. An entry whose `entity` differs from that schema's entity gets a new schema in another bounded context, and is refused in the same one. A schema without an entity takes the entry's.
 
 - `workflowId` — Identifies the workflow
 - `domainEventSchemas` — Array of schema definitions, each with:
@@ -417,7 +427,7 @@ Read models represent data queries and views — what the API returns to callers
 
 Define one or more read models/queries in a single atomic workflow write. Pass an array of read models, each bound to a domain event; for a single read model, pass an array with one element. An event can carry several different read models (e.g. "Get Order Details" + "List Orders" both on `OrderPlaced`); only attaching the same read model name to the same event twice is rejected.
 
-**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
+**Reuse:** if two entries in the batch (or an entry and an existing workflow query) share the same `name`, both events are linked to the same underlying read model and their fields are unioned. When several bounded contexts already have one with that name, each entry gets the one in its entity's bounded context, or else the one in its event's. An entry whose `entity` differs from that read model's entity gets a new read model in another bounded context, and is refused in the same one. A read model without an entity takes the entry's. Use this to share a query across multiple events (e.g., "Get Order Details" on several events along an Order's lifecycle).
 
 - `workflowId` — Identifies the workflow
 - `readModels` — Array of read model definitions, each with:
