@@ -350,7 +350,8 @@ Modify one or more commands in a single atomic workflow write — rename or chan
 - `commands` — Array of command updates, each with:
   - `command` — `$ref` path to the command (e.g., `#/schemas/commands/PlaceOrder`). Required.
   - `name` — New name (optional)
-  - `addFields`, `updateFields`, `removeFields` — Field modifications
+  - `addFields`, `updateFields`, `removeFields` — Field modifications. Setting `updates.fields` in `updateFields`
+    replaces the parent's nested fields; include every part you want to keep, also when you only hide one.
 
 The whole batch is atomic: if any update fails validation, none are applied.
 
