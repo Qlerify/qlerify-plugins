@@ -69,14 +69,28 @@ curl -s "$MCP_URL" -H "x-api-key: $API_KEY" -H "Content-Type: application/json" 
   | jq -r '.result.content[0].text | fromjson | .specification | [.schemas.entities // {}] + [.externalBoundedContexts // {} | .[] | .schemas.entities // {}] | add' > entities.json
 ```
 
-### Domain events from workflow → JSON file
+This keys every entity by its name, so when two bounded contexts each have an entity of the same name, only one of
+them ends up in the file. Use the next example when names repeat across bounded contexts.
 
-Events are split across bounded contexts the same way:
+### Entities per bounded context → JSON file
+
+Keeps each bounded context's entities under its own name, and those without one under `Unassigned`:
 
 ```bash
 curl -s "$MCP_URL" -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_workflow","arguments":{"workflowId":"...","projectId":"..."}}}' \
-  | jq -r '.result.content[0].text | fromjson | .specification | [.domainEvents // {}] + [.externalBoundedContexts // {} | .[] | .domainEvents // {}] | add' > events.json
+  | jq -r '.result.content[0].text | fromjson | .specification | {(.boundedContext // "Unassigned"): (.schemas.entities // {})} + (.externalBoundedContexts // {} | map_values(.schemas.entities // {}))' > entities-by-context.json
+```
+
+### Domain events from workflow → JSON file
+
+Events are split across bounded contexts the same way. When an event name repeats across bounded contexts, the later
+ones get a number added, so none is lost:
+
+```bash
+curl -s "$MCP_URL" -H "x-api-key: $API_KEY" -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_workflow","arguments":{"workflowId":"...","projectId":"..."}}}' \
+  | jq -r '.result.content[0].text | fromjson | .specification | reduce ((.domainEvents // {} | to_entries[]), (.externalBoundedContexts // {} | .[] | .domainEvents // {} | to_entries[])) as $entry ({}; . as $events | ($entry.key | if $events[.] == null then . else first(range(2; infinite) as $number | "\(.)\($number)" | select($events[.] == null)) end) as $key | $events + {($key): $entry.value})' > events.json
 ```
 
 ## When to use what
