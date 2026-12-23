@@ -38,7 +38,7 @@ This skill pairs with two others: `workflow-creation` builds the model (and reve
 Sync is precise only when it knows the model state as of the last reconciliation. That state lives in `.qlerify/codegen.json` (written by `code-generation`, and maintained by this skill):
 
 - `workflowId` + `workflowName` — which workflow this code corresponds to
-- `modelHash` — content hash of the canonical spec at last sync/generation (the drift pivot)
+- `modelHash` — content hash of the canonical spec the code last matched (the drift pivot)
 - `stack`, `aggregates` — platform and progress, used by `code-generation`
 - `persistenceDecisions` — non-derivable storage choices to ignore as drift
 - `generatedAt` — ISO timestamp written by `code-generation`
@@ -67,12 +67,12 @@ The scope is **domain semantics only** — two models that differ only in board 
 ## Phase 0: Establish the baseline
 
 1. **Find the anchor.** Look for `.qlerify/codegen.json` (and the cached spec at `.qlerify/workflow.json`).
-2. **Acquire the current model.** If a large spec hasn't been downloaded yet, invoke the `download` skill (much faster than MCP for big specs); otherwise call `get_workflow` once and cache it. The field types, values, and relationships you need are already in the spec payload itself — read them from there (and from the cached `.qlerify/workflow.json`) rather than fetching the `$schema` URL.
+2. **Acquire the current model.** If a large spec hasn't been downloaded yet, invoke the `download` skill (much faster than MCP for big specs); otherwise call `get_workflow` once. Keep `.qlerify/workflow.json` as it is: it's the model the code last matched, and only Phase 5 may replace it. The field types, values, and relationships you need are already in the spec payload itself — read them from there (and from the cached `.qlerify/workflow.json`) rather than fetching the `$schema` URL.
 3. **Resolve the workflow.**
     - **Anchored:** use `workflowId` from the anchor.
     - **Unanchored:** call `list_workflows`, match by project/name, or ask the user. For a brownfield codebase with unclear aggregate boundaries, isolate one aggregate at a time first — defer to `workflow-creation` Phase 0 for the extraction.
 4. **Determine the mode.**
-    - **Anchored:** recompute the model hash of the current spec (see [Computing the model hash](#computing-the-model-hash)) and compare to `modelHash`. If they differ, the **model moved** since last sync — that side's drift is known up front.
+    - **Anchored:** recompute the model hash of the current spec (see [Computing the model hash](#computing-the-model-hash)) and compare to `modelHash`. If they differ, the **model moved** since the code last matched it — that side's drift is known up front.
     - **Unanchored:** there is no prior hash. Sync can only diff *current code ↔ current model* structurally and cannot tell which side moved — so it must ask the user to adjudicate direction per conflict, then write an anchor at the end.
 
 ## Phase 1: Scan the code domain model
@@ -131,10 +131,10 @@ When the model has elements the code lacks (or the hash shows the model moved), 
 ## Phase 5: Validate, anchor, and report
 
 1. Run `validate_domain_model` on the affected bounded context(s). Treat it as a judgment loop, not a one-shot: fix genuine structural problems, leave legitimate domain patterns (e.g. a read-model filter field that isn't on the entity) as-is. Re-run until every remaining issue is consciously accepted.
-2. **Update the anchor.** Recompute the model hash (see [Computing the model hash](#computing-the-model-hash)) and write it back to `.qlerify/codegen.json` as `modelHash`, with a fresh `syncedAt`. Create the anchor here if the project was unanchored, recording `workflowId`, `workflowName`, and the hash so the next sync is precise. Preserve `stack`, `aggregates`, and `persistenceDecisions` if present.
+2. **Update the anchor, but only when code and model now match.** If Phase 4 handed model changes to `code-generation`, or conflicts are left for the user, leave `modelHash` and `.qlerify/workflow.json` as they are. The code hasn't caught up yet, and moving them would make the next run, in any session, read those changes as already applied. `code-generation` moves them when it applies the changes. Otherwise recompute the model hash (see [Computing the model hash](#computing-the-model-hash)), write it back to `.qlerify/codegen.json` as `modelHash` with a fresh `syncedAt`, and save the current spec as `.qlerify/workflow.json`. Create the anchor here if the project was unanchored, recording `workflowId`, `workflowName`, and the hash so the next sync is precise. Preserve `stack`, `aggregates`, and `persistenceDecisions` if present.
 3. **Report** a summary:
     - Code → model: entities/VOs/commands/read models/schemas and fields created, updated, or (with confirmation) deleted
-    - Model → code: deltas detected and handed off to code-generation
+    - Model → code: deltas detected and handed off to code-generation, and that the anchor stays where it was until code generation applies them
     - Conflicts left for the user
     - Validation issues fixed vs consciously kept
 
