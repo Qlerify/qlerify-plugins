@@ -41,8 +41,9 @@ combine it with another source.
   `caveats` and `missing` say when it matters for what the user decides, and never sound surer than `confidence`.
 - `still_working`: call `ask` again with only the `runId`. `needs_clarification`, or a `clarify` beside the answer:
   put that question to the user, and ask again with their choice and the `runId`.
-- `unfinished`: there is no answer, only what was read. Ask once more, for less. When that fails too, say so and
-  stop: each question is paid for and counts toward the organization's limit.
+- `unfinished`: there is no answer, only what was read, and the first of the `caveats` says why. When Live's AI
+  declined the question, tell the user and do not ask it again. Otherwise ask once more, for less, and when that
+  fails too, say so and stop: each question is paid for and counts toward the organization's limit.
 - Do not check its answer with the other tools, and do not ask the same thing again in other words.
 
 The next three sections are for looking an answer up yourself, without `ask`. The two after them hold for both.
