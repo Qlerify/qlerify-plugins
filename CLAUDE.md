@@ -75,6 +75,7 @@ The MCP server provides 29+ tools for CRUD operations on workflow elements.
 (`https://<live-domain>/mcp`), configured under the name `qlerify-live` with a token from Live's Organization admin →
 MCP tab. Its tools come from qlerify-live's `src/mcp/`. `live-view` also needs the modeler server to build a new
 view. `case-status` is checked from qlerify-live with `npm run eval:asking:fixture`, which asks a real agent a
-set of questions with known answers: run it after changing that skill.
+set of questions with known answers, and with `npm run eval:compare`, which puts 24 questions both to an agent that
+looks the answers up and to one that uses `ask` (it needs an AI provider): run both after changing that skill.
 `workflow-creation/references/live-readiness.md` holds what Live needs from a model; keep it in step with
 qlerify-live's model checks (`modelProblems` in `src/twin/apply-plan.ts`).

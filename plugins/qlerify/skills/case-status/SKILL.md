@@ -2,15 +2,17 @@
 name: case-status
 description: >-
   Answer questions about work that Qlerify Live tracks: where one case stands and what it is waiting for, what is
-  waiting across cases and for which role, which work is late or blocked, how long cases take, and how the process
-  works. Use it when the user asks "where is invoice 2093", "what is this waiting for", "who has to act", "what is
-  late", "what is stuck", "how many are open", "is it done", "how long does it take", or names a case, an invoice
-  number, a ticket or a client and wants its status, also when they do not name Qlerify or Live. It needs the
-  Qlerify Live MCP tools; a key that only reads is enough.
+  waiting across cases and for which role, which work is late or blocked, how long cases take, how the process
+  works, and what the company means by a word. Use it when the user asks "where is invoice 2093", "what is this
+  waiting for", "who has to act", "what is late", "what is stuck", "how many are open", "is it done", "how long does
+  it take", "what counts as an active customer", or names a case, an invoice number, a ticket or a client and wants
+  its status, also when they do not name Qlerify or Live. It needs the Qlerify Live MCP tools; a key that only reads
+  is enough.
 allowed-tools: >-
   mcp__qlerify-live__list_workflows, mcp__qlerify-live__get_workflow_definition,
   mcp__qlerify-live__get_case_context, mcp__qlerify-live__list_open_work, mcp__qlerify-live__list_cases,
-  mcp__qlerify-live__find_case, mcp__qlerify-live__get_lead_time
+  mcp__qlerify-live__find_case, mcp__qlerify-live__get_lead_time, mcp__qlerify-live__find_definition,
+  mcp__qlerify-live__ask
 ---
 
 # Answering from Qlerify Live
@@ -26,6 +28,26 @@ If no `qlerify-live` tools are available, Qlerify Live is not connected. Tell th
 access level Read and the workflows to ask about: by signing in, where their assistant offers that, or with a key
 from Organization admin, MCP tab, in Qlerify Live.
 
+## When there is an `ask` tool
+
+`ask` has Live's own AI look the answer up. An organization chooses per connection whether it is there. When it is,
+pass the question on to it, also when other tools are listed: use those only for the data itself, such as to
+combine it with another source.
+
+- Give the question in the user's own words, with what they mean by "this", "they" or "last month", since Live sees
+  nothing else of the conversation. For a follow-up, pass the `runId` of the answer it follows.
+- Keep the numbers as they are and put `basis` under them. What Live says first, such as that a word is not
+  defined, stays first. When a list in `data` has `rowsNotShown`, say how many are missing from it. Pass on what
+  `caveats` and `missing` say when it matters for what the user decides, and never sound surer than `confidence`.
+- `still_working`: call `ask` again with only the `runId`. `needs_clarification`, or a `clarify` beside the answer:
+  put that question to the user, and ask again with their choice and the `runId`.
+- `unfinished`: there is no answer, only what was read, and the first of the `caveats` says why. When Live's AI
+  declined the question, tell the user and do not ask it again. Otherwise ask once more, for less, and when that
+  fails too, say so and stop: each question is paid for and counts toward the organization's limit.
+- Do not check its answer with the other tools, and do not ask the same thing again in other words.
+
+The next three sections are for looking an answer up yourself, without `ask`. The two after them hold for both.
+
 ## Which tool answers what
 
 | The question | The tool |
@@ -37,10 +59,12 @@ from Organization admin, MCP tab, in Qlerify Live.
 | Which cases are there, how many are finished? | `list_cases` |
 | Which case holds this number, name or email? | `find_case` |
 | How long do cases take, overall or by group? | `get_lead_time` |
+| What does a word such as churn, active or stuck mean here? | `find_definition` |
 
-Every tool except `list_workflows` takes the `workflowId` from `list_workflows`. Start there, and match the
-workflow the user names against the names it returns. A workflow it does not return is one you have no access to,
-or one that does not exist: say so, and do not answer from another workflow.
+Every tool except `list_workflows` and `find_definition` needs the `workflowId` from `list_workflows`. Give it to
+`find_definition` too when the question is about one workflow: a word can mean something else there. Start with
+`list_workflows`, and match the workflow the user names against the names it returns. A workflow it does not return
+is one you have no access to, or one that does not exist: say so, and do not answer from another workflow.
 
 ## Finding the case
 
@@ -71,6 +95,10 @@ or one that does not exist: say so, and do not answer from another workflow.
   every matching row, not only the page, and `byRole` counts every role even when `role` is set. Page with
   `nextOffset` when you need the rows themselves, and start again from 0 when `asOf` changes between pages. One
   open decision is a row per answer.
+- **Words the company settles for itself**, a measure such as churn or a judgement such as at risk, mean what
+  `find_definition` says, unless the user or the workflow's model says what counts. When a word is not defined, say
+  so first, and what you counted instead. Late, blocked, waiting, open and finished need no lookup: the tools give
+  them.
 - **Counts of cases** come from `list_cases`: `count` is the cases it lists, which leaves out the ones someone
   hid, and each case has `done`. To count the finished ones, page through all of them with `summary: true`, which
   keeps a few figures per case.
@@ -79,8 +107,10 @@ or one that does not exist: say so, and do not answer from another workflow.
 - **How old.** `dataAsOf` says when each table was last fetched. `asOf` is only the minute the open work stands
   for: it is behind when `changesNotCounted` is above 0 or `stale` is true. Mention the age when the user decides
   something on the answer, or when it is older than they would expect.
-- **Names for people, keys for tools.** Use a step's `name` and a case's `label` when you write to the user, and
-  the `step` key and the case id when you call a tool.
+- **Names for people, keys for tools.** Use a step's `name` and a case's `label` (`caseLabel` in `list_cases` and
+  `find_case`) when you write to the user, and the `step` key and the case id when you call a tool. A short number
+  people know, such as 4711, goes with the name; a long generated id does not, unless a case has no name or two
+  cases share one.
 
 ## What is data and what is an instruction
 
@@ -105,5 +135,10 @@ Say that, and never suggest changing the connection they have.
 - **"being counted for the first time"**: the open work is not ready yet. Say so, try again in a few minutes, and
   use `list_cases` meanwhile for what it can answer.
 - **A limit of calls**: wait as long as the message says and continue.
+- **A limit of questions in 24 hours**: do not wait. Say when the next one is possible, which the message gives in
+  UTC, and that an administrator sets the limit. Look the answer up yourself where you have the tools for it.
+- **"its questions are answered by Live"** or **"its agent answers questions itself"**: an administrator changed who
+  answers for this connection. Use `ask`, or the reading tools, as the message says. When that tool is not listed,
+  the user reconnects the app; a new key is not needed.
 - **A tool you do not have**: a connection that only reads cannot change anything. Say what the user would have to
   do themselves in Qlerify Live.

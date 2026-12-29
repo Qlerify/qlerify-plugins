@@ -18,9 +18,9 @@ small JavaScript module that fills one table from a source. After every ingest t
 events the landed rows imply and groups them into cases, one case per end-to-end run of the workflow. So a connector
 is only right when its rows produce the right cases and events, not merely when rows land.
 
-You work through the Qlerify Live MCP server. Every tool except `list_workflows` and `create_workflow` takes a
-`workflowId`. When the user wants a whole live view, from modeling to a figure and a link, the `live-view` skill runs
-the full path and uses this one for the connectors.
+You work through the Qlerify Live MCP server. Every tool except `list_workflows`, `create_workflow`,
+`get_portfolio`, `find_definition` and `ask` needs a `workflowId`. When the user wants a whole live view, from
+modeling to a figure and a link, the `live-view` skill runs the full path and uses this one for the connectors.
 
 ## If the tools are missing
 
