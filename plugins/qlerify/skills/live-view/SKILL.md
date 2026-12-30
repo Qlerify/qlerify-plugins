@@ -18,7 +18,10 @@ from a model alone. The user gets three things at the end: the model in the mode
 and an answer with a link.
 
 This skill runs the whole path and hands the detailed work to two others: `workflow-creation` for the model and
-`connector-building` for the connectors. Follow their rules inside each step.
+`connector-building` for the connectors. Follow their rules inside each step. `workflow-creation` comes from
+the modeler's server or from the Qlerify plugin: when it is missing and there is something to model, ask the user to
+connect the modeler (see below) or, when that is done already, to install the plugin
+(`/plugin marketplace add qlerify/qlerify-plugins`, then `/plugin install qlerify@qlerify-plugins`).
 
 ## Before you start
 
