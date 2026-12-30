@@ -29,7 +29,7 @@ plugins/qlerify/
     ├── connector-building/
     │   ├── SKILL.md             # Build, test and fix Qlerify Live connectors for a whole workflow
     │   └── references/
-    │       └── connector-rules.md  # The connector rules, adapted from qlerify-live's docs/CONNECTORS.md
+    │       └── connector-rules.md  # The connector rules, read before the first connector
     ├── live-view/SKILL.md       # From a request to a live view: model, load into Live, connectors, figures, link
     └── case-status/SKILL.md     # Answer where a case stands and what is waiting, with a key that only reads
 
@@ -39,8 +39,11 @@ plugins/mcp-companion/           # Frozen: the modeler skills as they were befor
 **`mcp-companion` is frozen.** It stays in the marketplace only so existing installs keep working, until it is
 removed. Make every skill change in `plugins/qlerify/` and do not edit or version-bump `plugins/mcp-companion/`.
 
-`connector-rules.md` is a copy of the in-app chat's rules in qlerify-live (`docs/CONNECTORS.md`, the part between the
-CHAT markers), rewritten for an outside agent. When those rules change in qlerify-live, update this copy too.
+**`case-status`, `connector-building` and `live-view` are copies: never edit them here.** Their originals are in the
+qlerify-live repo, in `src/mcp/skills/`, because Qlerify Live delivers them itself over MCP. This plugin carries them
+for apps that take no skills from a server. Change them there and copy them here with the command in qlerify-live's
+`CLAUDE.md` ("Skills: one original, a copy in the plugin"), then bump the version as below. The other skills have
+their originals here.
 
 ### Key Design Decisions
 

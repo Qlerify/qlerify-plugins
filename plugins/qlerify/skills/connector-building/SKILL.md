@@ -19,8 +19,9 @@ events the landed rows imply and groups them into cases, one case per end-to-end
 is only right when its rows produce the right cases and events, not merely when rows land.
 
 You work through the Qlerify Live MCP server. Every tool except `list_workflows`, `create_workflow`,
-`get_portfolio`, `find_definition` and `ask` needs a `workflowId`. When the user wants a whole live view, from
-modeling to a figure and a link, the `live-view` skill runs the full path and uses this one for the connectors.
+`get_portfolio`, `find_across_workflows`, `find_definition` and `ask` needs a `workflowId`. When the user wants a
+whole live view, from modeling to a figure and a link, the `live-view` skill runs the full path and uses this one
+for the connectors.
 
 ## If the tools are missing
 
@@ -176,7 +177,7 @@ Data sometimes shows the model is missing something: a field the source has and 
 model does not allow, an event that never fires because nothing in the rows can show it. Do not bend a connector to
 hide that. Tell the user what you found, and once they agree:
 
-1. Change the model in the Qlerify modeler through the Qlerify MCP tools (the `qlerify` server, with this plugin's
+1. Change the model in the Qlerify modeler through the Qlerify MCP tools (the `qlerify` server, with the
    `workflow-creation` skill). `list_workflows` in Live gives each workflow's `modelLink`, and
    `https://app.qlerify.com/workflow/<projectId>/<workflowId>` names the modeler workflow to edit.
 2. `reload_model` in Live. It reconciles tables in place. If it answers `needsConfirmation`, tell the user which
